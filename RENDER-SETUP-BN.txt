@@ -1,0 +1,23 @@
+TAAS TOPUP / Render Environment Setup
+=====================================
+
+এই আপডেটে server.js এখন Render-এর hyphenated key এবং underscore alias দুটোই পড়ে।
+পুরোনো FFX-R repo key-ও সাময়িকভাবে সমর্থিত; তবে পরিষ্কার সেটআপের জন্য FFX-REPO ব্যবহার করুন।
+
+Render > আপনার Web Service > Environment-এ নিচের key-গুলো রাখুন:
+
+1) FFX-G       = GitHub Personal Access Token (secret; কাউকে পাঠাবেন না)
+2) FFX-REPO    = GitHub repository, username/repository ফরম্যাটে
+3) FFX-BRANCH  = ffx-data (ঐচ্ছিক; না দিলে এই default হবে)
+4) FFX-PASS    = Admin panel-এর পাসওয়ার্ড (secret; কাউকে পাঠাবেন না)
+
+গুরুত্বপূর্ণ:
+- FFX-R থাকলে সেটি সরিয়ে FFX-REPO দিন। এই আপডেট দুটোই পড়তে পারে, কিন্তু FFX-REPO-ই সুপারিশ করা হচ্ছে।
+- GitHub token-এ নির্বাচিত repository-র Contents permission Read and write থাকতে হবে। Fine-grained token হলে সঠিক repository-তে access দিন।
+- Environment variable পরিবর্তনের পর Render-এ Save Changes করে Manual Deploy করুন। পুরোনো running instance নিজে থেকে নতুন env নাও পেতে পারে।
+- Token বা admin password ZIP-এ, source code-এ, screenshot-এ বা chat-এ রাখবেন না।
+- এই ZIP-এ কোনো secret value যোগ করা হয়নি।
+
+Deploy-এর পর Logs-এ Storage: GitHub (username/repository @ ffx-data) দেখা উচিত।
+যদি Storage: লোকাল (FFX-G/FFX_G token পাওয়া যায়নি) দেখায়, তাহলে Render Environment-এ FFX-G key/value ঠিক আছে কি না এবং নতুন deploy হয়েছে কি না যাচাই করুন।
+যদি GitHub token পাওয়া গেছে কিন্তু repo নেই দেখায়, FFX-REPO value username/repository ফরম্যাটে দিন।

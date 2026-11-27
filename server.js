@@ -4,9 +4,18 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 
-const GH_TOKEN = process.env['FFX-G'] || process.env.FFX_G || '';
-const GH_REPO = (process.env['FFX-REPO'] || process.env.FFX_REPO || process.env.RENDER_GIT_REPO_SLUG || '').trim();
-const GH_BRANCH = (process.env['FFX-BRANCH'] || process.env.FFX_BRANCH || 'ffx-data').trim();
+// Accept both hyphenated Render keys and underscore aliases. Trim accidental whitespace.
+function envValue() {
+  for (const key of arguments) {
+    const value = process.env[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+}
+const GH_TOKEN = envValue('FFX-G', 'FFX_G');
+// FFX-R is supported as a legacy/short alias for FFX-REPO.
+const GH_REPO = envValue('FFX-REPO', 'FFX-R', 'FFX_REPO', 'FFX_R', 'RENDER_GIT_REPO_SLUG');
+const GH_BRANCH = envValue('FFX-BRANCH', 'FFX_BRANCH') || 'ffx-data';
 const GH_API = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '');
 const GH_DIR = 'ffx-data';
 const USE_GH = !!GH_TOKEN;
@@ -14,7 +23,7 @@ const USE_GH = !!GH_TOKEN;
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = __dirname;
 
-const ADMIN_PASSWORD = process.env['FFX-PASS'] || process.env.FFX_PASS || '';
+const ADMIN_PASSWORD = envValue('FFX-PASS', 'FFX_PASS');
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT_DIR, 'data'));
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
@@ -291,7 +300,7 @@ async function initStorage() {
   if (!USE_GH) return;
   if (!GH_REPO) {
     storage.ok = false;
-    storage.error = 'repo নাম পাওয়া যায়নি। Render Environment এ FFX-REPO = username/repo দিন';
+    storage.error = 'GitHub repo নাম পাওয়া যায়নি। Render Environment এ FFX-REPO = username/repo দিন (পুরোনো FFX-R নামও সমর্থিত)';
     return;
   }
   try {
@@ -911,5 +920,7 @@ function serveFile(filePath, res, cache) {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT}`);
   if (!ADMIN_PASSWORD) console.log('⚠️  FFX-PASS সেট করা নেই — /admin লগইন বন্ধ থাকবে');
-  console.log(USE_GH ? 'Storage: GitHub (' + (GH_REPO || '?') + ' @ ' + GH_BRANCH + ')' : 'Storage: লোকাল (FFX-G সেট করা নেই)');
+  if (USE_GH && GH_REPO) console.log('Storage: GitHub (' + GH_REPO + ' @ ' + GH_BRANCH + ')');
+  else if (USE_GH) console.log('⚠️ GitHub token পাওয়া গেছে, কিন্তু FFX-REPO/FFX-R সেট করা নেই — storage sync বন্ধ');
+  else console.log('Storage: লোকাল (FFX-G/FFX_G token পাওয়া যায়নি)');
 });
